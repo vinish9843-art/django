@@ -1,0 +1,5 @@
+/* pages/static/pages/style.css */
+body { font-family: system-ui, sans-serif; margin: 0; }
+.nav { display: flex; gap: 1rem; padding: 1rem; background: #1e293b; }
+.nav a { color: #f8fafc; text-decoration: none; }
+.container { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
