@@ -1,0 +1,24 @@
+{% extends "pages/base.html" %}
+{% block content %}
+  <article class="doc-sheet doc-sheet-narrow">
+    <header class="doc-header">
+      <div>
+        <p class="doc-eyebrow">Deletion Authorization</p>
+        <h1 class="doc-title">Delete Document</h1>
+      </div>
+      <span class="status-badge status-danger">Permanent</span>
+    </header>
+
+    <div class="doc-alert-error">
+      Are you sure you want to permanently remove <strong>{{ post.title }}</strong> (<code>DOC-{{ post.pk|stringformat:"04d" }}</code>)? This action cannot be undone.
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a class="btn btn-secondary" href="{% url 'posts:detail' post.pk %}">Cancel</a>
+      </div>
+    </form>
+  </article>
+{% endblock %}

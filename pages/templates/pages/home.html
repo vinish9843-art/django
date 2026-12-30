@@ -1,0 +1,41 @@
+<!-- pages/templates/pages/home.html -->
+{% extends "pages/base.html" %}
+{% block content %}
+  <section class="doc-sheet">
+    <header class="doc-header">
+      <div>
+        <p class="doc-eyebrow">Document Filing Portal</p>
+        <h1 class="doc-title">{{ welcome_message }}</h1>
+        <p class="doc-subtitle">Structured form entry, draft/published filing workflow, attachments, and printable records.</p>
+      </div>
+      <span class="status-badge status-new">Portal Active</span>
+    </header>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>01 · Fill &amp; File</h3>
+        <p>Create documents using numbered sections, lined content entry, tags, and supporting file uploads.</p>
+      </div>
+      <div class="feature-card">
+        <h3>02 · Register &amp; Review</h3>
+        <p>Browse filed documents in a structured register table with pagination, metadata, and status badges.</p>
+      </div>
+      <div class="feature-card">
+        <h3>03 · Print-Ready Format</h3>
+        <p>Every record and filing form uses an A4 sheet layout with clean print styling built in.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="btn-group">
+        <a class="btn" href="{% url 'posts:list' %}">Open Document Register</a>
+        {% if user.is_authenticated %}
+          <a class="btn btn-secondary" href="{% url 'posts:create' %}">+ File New Document</a>
+        {% else %}
+          <a class="btn btn-secondary" href="{% url 'login' %}">Sign In to File</a>
+        {% endif %}
+      </div>
+      <a class="doc-link" href="/api/posts/">JSON API &rarr;</a>
+    </div>
+  </section>
+{% endblock %}

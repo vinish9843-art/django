@@ -1,0 +1,35 @@
+<!-- pages/templates/pages/about.html -->
+{% extends "pages/base.html" %}
+{% block content %}
+  <section class="doc-sheet">
+    <header class="doc-header">
+      <div>
+        <p class="doc-eyebrow">System Overview</p>
+        <h1 class="doc-title">About {{ course_name }}</h1>
+        <p class="doc-subtitle">Built on Django with MVT architecture, server-side ownership checks, and DRF API support.</p>
+      </div>
+      <span class="status-badge status-published">Modules 1–5</span>
+    </header>
+
+    <div class="doc-section">
+      <div class="doc-section-header">
+        <span class="doc-section-num">01</span>
+        <span>Included Capabilities</span>
+      </div>
+      <div class="doc-section-body">
+        <ul style="margin:0; padding-left:1.25rem; line-height:1.85;">
+          <li><strong>Pages &amp; Layout:</strong> Shared paper-sheet layout, navigation bar, and print-ready styles.</li>
+          <li><strong>Models &amp; Admin:</strong> Relational <code>Post</code> and <code>Tag</code> models with Django Admin filters.</li>
+          <li><strong>Forms &amp; Auth:</strong> ModelForm validation, CSRF protection, login/signup, and owner-only edits/deletes.</li>
+          <li><strong>CBV, Media &amp; Tests:</strong> Detail view with draft privacy, file uploads, pagination, and <code>select_related</code>/<code>prefetch_related</code>.</li>
+          <li><strong>API &amp; Shipping:</strong> Django REST Framework endpoint at <code>/api/posts/</code> and environment-driven settings.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-secondary" href="{% url 'pages:home' %}">Back to Home</a>
+      <a class="btn" href="{% url 'posts:list' %}">View Documents</a>
+    </div>
+  </section>
+{% endblock %}

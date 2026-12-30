@@ -1,0 +1,23 @@
+{% extends "pages/base.html" %}
+{% block content %}
+  <section class="doc-sheet doc-sheet-narrow">
+    <header class="doc-header">
+      <div>
+        <p class="doc-eyebrow">Authorization Slip</p>
+        <h1 class="doc-title">Login</h1>
+        <p class="doc-subtitle">Sign in to file, edit, or delete your documents.</p>
+      </div>
+      <span class="status-badge status-new">Auth</span>
+    </header>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="actions">
+        <button type="submit" class="btn">Sign In</button>
+        <a class="btn btn-secondary" href="{% url 'pages:home' %}">Cancel</a>
+      </div>
+    </form>
+    <p class="meta">Need an account? <a class="doc-link" href="{% url 'signup' %}">Create one here</a>.</p>
+  </section>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "pages/base.html" %}
+{% block content %}
+  <article class="doc-sheet">
+    <header class="doc-header">
+      <div>
+        <p class="doc-eyebrow">Official Document Filing Form</p>
+        <h1 class="doc-title">{{ heading }}</h1>
+        <p class="doc-subtitle">Complete each numbered section below before submitting the record.</p>
+      </div>
+      {% if form.instance.pk %}
+        <span class="status-badge {% if form.instance.is_published %}status-published{% else %}status-draft{% endif %}">
+          {% if form.instance.is_published %}Published{% else %}Draft{% endif %}
+        </span>
+      {% else %}
+        <span class="status-badge status-new">New Form</span>
+      {% endif %}
+    </header>
+
+    <div class="doc-meta-grid">
+      <div class="doc-meta-cell">
+        <span class="doc-meta-label">Reference ID</span>
+        <span class="doc-meta-value">
+          {% if form.instance.pk %}DOC-{{ form.instance.pk|stringformat:"04d" }}{% else %}AUTO-ASSIGN{% endif %}
+        </span>
+      </div>
+      <div class="doc-meta-cell">
+        <span class="doc-meta-label">Prepared By</span>
+        <span class="doc-meta-value">{{ user.username }}</span>
+      </div>
+      <div class="doc-meta-cell">
+        <span class="doc-meta-label">Date</span>
+        <span class="doc-meta-value">{% now "Y-m-d" %}</span>
+      </div>
+      <div class="doc-meta-cell">
+        <span class="doc-meta-label">Form Type</span>
+        <span class="doc-meta-value">DF-101</span>
+      </div>
+    </div>
+
+    {% if form.errors %}
+      <div class="doc-alert-error">
+        <strong>Please correct the highlighted fields before submitting.</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="doc-section">
+        <div class="doc-section-header">
+          <span class="doc-section-num">01</span>
+          <span>Document Identification</span>
+        </div>
+        <div class="doc-section-body">
+          <div class="doc-field">
+            <label for="{{ form.title.id_for_label }}" class="doc-label">
+              {{ form.title.label }}<span class="req-star">*</span>
+            </label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <ul class="field-errors">{% for e in form.title.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <div class="doc-section-header">
+          <span class="doc-section-num">02</span>
+          <span>Document Body / Content</span>
+        </div>
+        <div class="doc-section-body">
+          <div class="doc-field">
+            <label for="{{ form.body.id_for_label }}" class="doc-label">
+              {{ form.body.label }}<span class="req-star">*</span>
+            </label>
+            {{ form.body }}
+            {% if form.body.errors %}
+              <ul class="field-errors">{% for e in form.body.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <div class="doc-section-header">
+          <span class="doc-section-num">03</span>
+          <span>Classification &amp; Supporting Attachment</span>
+        </div>
+        <div class="doc-section-body">
+          <div class="doc-field-row">
+            <div class="doc-field">
+              <label for="{{ form.tags.id_for_label }}" class="doc-label">{{ form.tags.label }}</label>
+              {{ form.tags }}
+              <p class="doc-help">{{ form.tags.help_text }}</p>
+              {% if form.tags.errors %}
+                <ul class="field-errors">{% for e in form.tags.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+
+            <div class="doc-field">
+              <span class="doc-label">{{ form.attachment.label }}</span>
+              <div class="file-dropzone">
+                <span class="file-dropzone-label">Choose a file to attach</span>
+                {{ form.attachment }}
+                <div id="filePreview" class="file-name-preview"></div>
+              </div>
+              <p class="doc-help">{{ form.attachment.help_text }}</p>
+              {% if form.attachment.errors %}
+                <ul class="field-errors">{% for e in form.attachment.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <div class="doc-section-header">
+          <span class="doc-section-num">04</span>
+          <span>Filing Status &amp; Declaration</span>
+        </div>
+        <div class="doc-section-body">
+          <div class="doc-field">
+            <label for="{{ form.is_published.id_for_label }}" class="doc-check-row">
+              {{ form.is_published }}
+              <span>{{ form.is_published.label }}</span>
+            </label>
+            <p class="doc-help">Leave unchecked to save as a private draft visible only to you.</p>
+          </div>
+
+          <div class="signature-strip" style="margin-top:1rem;">
+            <div>
+              <div class="signature-line">{{ user.username }}</div>
+              <div class="signature-caption">Filer Signature (Auto-verified on server)</div>
+            </div>
+            <div>
+              <div class="signature-line">{% now "F d, Y" %}</div>
+              <div class="signature-caption">Submission Date</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="btn-group">
+          <button type="submit" class="btn">Save &amp; File Document</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Print Form</button>
+        </div>
+        <a class="btn btn-secondary" href="{% url 'posts:list' %}">Cancel</a>
+      </div>
+    </form>
+  </article>
+
+  <script>
+    (function () {
+      const input = document.getElementById("{{ form.attachment.id_for_label }}");
+      const preview = document.getElementById("filePreview");
+      if (!input || !preview) return;
+      input.addEventListener("change", function () {
+        if (input.files && input.files.length > 0) {
+          const f = input.files[0];
+          const kb = Math.max(1, Math.round(f.size / 1024));
+          preview.textContent = "Selected: " + f.name + " (" + kb + " KB)";
+        } else {
+          preview.textContent = "";
+        }
+      });
+    })();
+  </script>
+{% endblock %}
